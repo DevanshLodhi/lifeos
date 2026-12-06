@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeOS – Personal Dashboard</title>
+<!-- Fonts + icons via CDN only -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== Preloader ===== -->
+<div id="preloader" aria-hidden="true">
+  <div class="preloader-logo">Life<span>OS</span></div>
+  <div class="preloader-bar"><div class="preloader-fill"></div></div>
+</div>
+
+<!-- ===== Animated background ===== -->
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+<canvas id="particles" aria-hidden="true"></canvas>
+<canvas id="cursor-canvas" aria-hidden="true"></canvas>
+
+<!-- ===== App ===== -->
+<div id="app" hidden>
+  <main id="views">
+
+    <!-- ========== HOME ========== -->
+    <section class="view active" id="view-home" aria-label="Home">
+      <header class="view-head">
+        <h1 id="greeting">Welcome</h1>
+        <p class="clock"><span id="clock-time">00:00:00</span><span id="clock-date"></span></p>
+      </header>
+      <div class="xp-card glass">
+        <div class="xp-row"><span id="xp-level-label">Level 1</span><span id="xp-count">0 / 100 XP</span></div>
+        <div class="xp-bar"><div id="xp-fill"></div></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card glass tilt"><i class="fa-solid fa-list-check"></i><span class="stat-num" id="stat-tasks">0</span><span class="stat-label">Tasks Done</span></div>
+        <div class="stat-card glass tilt"><i class="fa-solid fa-fire"></i><span class="stat-num" id="stat-streak">0</span><span class="stat-label">Best Streak</span></div>
+        <div class="stat-card glass tilt"><i class="fa-solid fa-stopwatch"></i><span class="stat-num" id="stat-focus">0</span><span class="stat-label">Focus Min</span></div>
+        <div class="stat-card glass tilt"><i class="fa-solid fa-wallet"></i><span class="stat-num" id="stat-spent">0</span><span class="stat-label">Spent Today</span></div>
+      </div>
+    </section>
+
+    <!-- ========== TASKS ========== -->
+    <section class="view" id="view-tasks" aria-label="Tasks">
+      <header class="view-head"><h1>Tasks & Notes</h1></header>
+      <div class="glass card">
+        <form id="task-form" class="row-form">
+          <input id="task-input" type="text" placeholder="New task…" required aria-label="Task title">
+          <select id="task-priority" aria-label="Priority"><option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High</option></select>
+          <input id="task-due" type="date" aria-label="Due date">
+          <button class="btn magnetic" type="submit"><i class="fa-solid fa-plus"></i> Add</button>
+        </form>
+        <div class="filter-row" role="tablist" aria-label="Task filters">
+          <button class="filter active" data-filter="all">All</button>
+          <button class="filter" data-filter="active">Active</button>
+          <button class="filter" data-filter="done">Done</button>
+        </div>
+        <ul id="task-list" class="task-list"></ul>
+        <p class="empty-state" id="tasks-empty">🌱 Nothing here yet — add your first task!</p>
+      </div>
+      <div class="glass card">
+        <h2><i class="fa-solid fa-note-sticky"></i> Notes</h2>
+        <form id="note-form" class="row-form">
+          <input id="note-input" type="text" placeholder="Quick note…" required aria-label="Note text">
+          <div class="color-picks" id="note-colors">
+            <button type="button" class="color-dot active" data-color="cyan"></button>
+            <button type="button" class="color-dot" data-color="violet"></button>
+            <button type="button" class="color-dot" data-color="pink"></button>
+            <button type="button" class="color-dot" data-color="lime"></button>
+          </div>
+          <button class="btn magnetic" type="submit"><i class="fa-solid fa-plus"></i></button>
+        </form>
+        <input id="note-search" type="search" placeholder="Search notes…" aria-label="Search notes">
+        <div id="note-grid" class="note-grid"></div>
+        <p class="empty-state" id="notes-empty">📝 No notes yet.</p>
+      </div>
+    </section>
+
+    <!-- ========== HABITS ========== -->
+    <section class="view" id="view-habits" aria-label="Habits">
+      <header class="view-head"><h1>Habits & Streaks</h1></header>
+      <div class="glass card">
+        <form id="habit-form" class="row-form">
+          <input id="habit-input" type="text" placeholder="New habit…" required aria-label="Habit name">
+          <button class="btn magnetic" type="submit"><i class="fa-solid fa-plus"></i> Add</button>
+        </form>
+        <div id="habit-list"></div>
+        <p class="empty-state" id="habits-empty">🔥 Build your first habit!</p>
+      </div>
+    </section>
+
+    <!-- ========== FOCUS ========== -->
+    <section class="view" id="view-focus" aria-label="Focus">
+      <header class="view-head"><h1>Focus Timer</h1></header>
+      <div class="glass card focus-card">
+        <div class="mode-row" id="focus-modes">
+          <button class="mode active" data-mode="focus" data-min="25">Focus</button>
+          <button class="mode" data-mode="short" data-min="5">Short Break</button>
+          <button class="mode" data-mode="long" data-min="15">Long Break</button>
+        </div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 220 220" class="ring-svg" aria-hidden="true">
+            <circle class="ring-bg" cx="110" cy="110" r="96"/>
+            <circle class="ring-fg" id="ring-fg" cx="110" cy="110" r="96"/>
+          </svg>
+          <div class="ring-text"><span id="timer-display">25:00</span><span id="session-count">Sessions: 0</span></div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn magnetic" id="timer-start"><i class="fa-solid fa-play"></i> Start</button>
+          <button class="btn ghost magnetic" id="timer-reset"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+        </div>
+        <div class="duration-settings">
+          <label>Focus <input type="number" id="dur-focus" min="1" max="120" value="25"> min</label>
+          <label>Short <input type="number" id="dur-short" min="1" max="60" value="5"> min</label>
+          <label>Long <input type="number" id="dur-long" min="1" max="90" value="15"> min</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== EXPENSES ========== -->
+    <section class="view" id="view-expenses" aria-label="Expenses">
+      <header class="view-head"><h1>Expenses</h1></header>
+      <div class="glass card">
+        <form id="expense-form" class="row-form">
+          <input id="exp-amount" type="number" step="0.01" min="0" placeholder="Amount" required aria-label="Amount">
+          <select id="exp-category" aria-label="Category">
+            <option>Food</option><option>Travel</option><option>Shopping</option><option>Bills</option><option>Fun</option><option>Other</option>
+          </select>
+          <input id="exp-date" type="date" required aria-label="Date">
+          <input id="exp-note" type="text" placeholder="Note (optional)" aria-label="Note">
+          <button class="btn magnetic" type="submit"><i class="fa-solid fa-plus"></i> Add</button>
+        </form>
+        <div class="exp-summary">
+          <div class="exp-total"><span id="exp-month-total">₹0</span><span>This Month</span></div>
+          <div class="budget-bar"><div id="budget-fill"></div></div>
+          <label class="budget-label">Budget <input type="number" id="budget-input" min="0" placeholder="Set budget"></label>
+        </div>
+        <div class="charts">
+          <canvas id="donut-chart" width="260" height="260" aria-label="Spending by category"></canvas>
+          <canvas id="bar-chart" width="420" height="260" aria-label="Last 7 days spending"></canvas>
+        </div>
+        <ul id="expense-list" class="task-list"></ul>
+        <p class="empty-state" id="expenses-empty">💸 No expenses logged yet.</p>
+      </div>
+    </section>
+
+    <!-- ========== PROFILE ========== -->
+    <section class="view" id="view-profile" aria-label="Profile">
+      <header class="view-head"><h1>Profile</h1></header>
+      <div class="glass card">
+        <div class="profile-top">
+          <div class="avatar" id="avatar">?</div>
+          <div><h2 id="profile-name">User</h2><p id="profile-level">Level 1 · 0 XP</p></div>
+        </div>
+      </div>
+      <div class="glass card">
+        <h2><i class="fa-solid fa-trophy"></i> Achievements</h2>
+        <div id="achievements-grid" class="ach-grid"></div>
+      </div>
+      <div class="glass card">
+        <h2><i class="fa-solid fa-gear"></i> Settings</h2>
+        <div class="settings-grid">
+          <label>Name <input id="set-name" type="text"></label>
+          <label>Currency
+            <select id="set-currency"><option>₹</option><option>$</option><option>€</option><option>£</option><option>¥</option></select>
+          </label>
+          <label>Sound <input id="set-sound" type="checkbox" checked></label>
+          <label>Animation Intensity
+            <select id="set-anim"><option value="1">Full</option><option value="0.5">Reduced</option><option value="0">Off</option></select>
+          </label>
+        </div>
+        <div class="data-buttons">
+          <button class="btn magnetic" id="btn-export"><i class="fa-solid fa-download"></i> Export</button>
+          <button class="btn ghost magnetic" id="btn-import"><i class="fa-solid fa-upload"></i> Import</button>
+          <input type="file" id="import-file" accept=".json" hidden>
+          <button class="btn danger magnetic" id="btn-reset"><i class="fa-solid fa-trash"></i> Reset All</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Bottom navbar ===== -->
+  <nav class="bottom-nav glass" aria-label="Main navigation">
+    <div class="nav-indicator" id="nav-indicator"></div>
+    <button class="nav-btn active" data-view="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+    <button class="nav-btn" data-view="tasks"><i class="fa-solid fa-list-check"></i><span>Tasks</span></button>
+    <button class="nav-btn" data-view="habits"><i class="fa-solid fa-fire"></i><span>Habits</span></button>
+    <button class="nav-btn" data-view="focus"><i class="fa-solid fa-stopwatch"></i><span>Focus</span></button>
+    <button class="nav-btn" data-view="expenses"><i class="fa-solid fa-wallet"></i><span>Expenses</span></button>
+    <button class="nav-btn" data-view="profile"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ===== Modals / toasts ===== -->
+<div id="modal-overlay" class="modal-overlay" hidden>
+  <div class="modal glass" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+<div id="toast-wrap" aria-live="polite"></div>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<script src="script.js"></script>
+</body>
+</html>

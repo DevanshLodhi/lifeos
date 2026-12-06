@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LifeOS">
+  <defs>
+    <linearGradient id="lifeosArc" x1="12" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B3733"/>
+      <stop offset="1" stop-color="#8E8D8A" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="lifeosPlate" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4F1E9"/>
+      <stop offset="1" stop-color="#D8C3A5"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#lifeosPlate)"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#3B3733" stroke-opacity="0.16" stroke-width="1.2"/>
+  <path d="M32 1.5v4M32 58.5v4M1.5 32h4M58.5 32h4" fill="none" stroke="#3B3733" stroke-opacity="0.4" stroke-width="1.7" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="23" fill="none" stroke="url(#lifeosArc)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="136.5 8" transform="rotate(-35 32 32)"/>
+  <path d="M25.5 20v16.4c0 4.5 3.2 7.6 7.7 7.6H41" fill="none" stroke="#3B3733" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 19.6c4.4-1.2 8.2-3.8 11.2-7.4" fill="none" stroke="#3B3733" stroke-opacity="0.72" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="48.3" cy="15.7" r="3.6" fill="#E85A4F"/>
+  <circle cx="48.3" cy="15.7" r="7.2" fill="none" stroke="#E85A4F" stroke-opacity="0.28" stroke-width="1.2"/>
+</svg>
